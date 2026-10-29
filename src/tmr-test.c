@@ -268,7 +268,7 @@ static MunitResult test_tmr_begin_expired(const MunitParameter p[], void *data) 
 	return MUNIT_OK;
 }
 
-// --- tmr_once с time_loop: проверка time_amount ---
+// --- tmr_once с time_loop: once не влияет, таймер идёт time_loop ---
 
 static MunitResult test_tmr_once_with_loop(const MunitParameter p[], void *data) {
 	(void)p; (void)data;
@@ -282,9 +282,15 @@ static MunitResult test_tmr_once_with_loop(const MunitParameter p[], void *data)
 	sleep_sec(0.05); // 50% time_loop
 	bool fired = tmr_begin(&t);
 	munit_assert(fired);
-	munit_assert(t.expired);
+	munit_assert(!t.expired);
 	munit_assert_float(t.time_amount, >, 0.3f);
 	munit_assert_float(t.time_amount, <, 0.7f);
+
+	sleep_sec(0.07); // за концом time_loop
+	fired = tmr_begin(&t);
+	munit_assert(!fired);
+	munit_assert(t.expired);
+	munit_assert_float(t.time_amount, ==, 1.0f);
 
 	return MUNIT_OK;
 }
